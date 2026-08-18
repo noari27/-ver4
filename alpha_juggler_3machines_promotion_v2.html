@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>ジャグラー α判定</title>
+<style>
+:root{--bg:#0d1016;--card:#171b23;--card2:#10151d;--line:#2a313c;--text:#f4f7fb;--muted:#9aa4b2;--accent:#4f8cff;--good:#42c88a;--warn:#f2b84b;--bad:#ff6b6b;--purple:#b78cff}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#090c11 0%,#111722 42%,#0d1016 100%);min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 48px}
+h1{font-size:25px;margin:4px 0 4px;letter-spacing:.01em}.sub{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.card{background:rgba(23,27,35,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.card-title h2{font-size:17px;margin:0}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f141b;color:var(--text);font-size:16px;outline:none}
+input:focus,select:focus{border-color:#4f8cff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1.15fr .85fr .85fr;gap:9px}
+@media(max-width:480px){.grid3{grid-template-columns:1fr 1fr}.grid3>div:first-child{grid-column:1/-1}}
+button{border:0;border-radius:13px;padding:13px 15px;font-weight:800;font-size:15px;cursor:pointer}
+.primary{background:var(--accent);color:#fff;flex:1}.secondary{background:#252c36;color:var(--text);border:1px solid var(--line)}
+.tiny{flex:none;padding:6px 8px;border-radius:9px;font-size:11px;font-weight:600;color:#7d8794;background:#11151b;border:1px solid #242a32;opacity:.78}.tiny:hover{opacity:1}
+.big-action{width:100%;margin-top:12px;padding:14px 16px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}@media(min-width:620px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}.stat .k{font-size:11px;color:var(--muted)}.stat .v{font-size:20px;font-weight:850;margin-top:5px}
+.rankbox{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.rank{min-height:82px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:950;letter-spacing:-.05em;background:#202735}
+.rank.A{color:#75e0ab}.rank.B{color:#88b6ff}.rank.Cplus{color:#ffd166}.rank.Cminus{color:#ffad66}.rank.D{color:#ff8383}
+.p4{font-size:30px;font-weight:900;margin:1px 0 3px}.muted{color:var(--muted)}.note{font-size:12px;color:var(--muted);line-height:1.6}
+.highlight{font-size:14px;line-height:1.55}.highlight strong{font-size:17px}.bad{color:var(--bad)}.goodtxt{color:var(--good)}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#252d39;font-size:12px;font-weight:750}
+.history{display:flex;flex-direction:column;gap:8px}.hrow{display:grid;grid-template-columns:70px 78px 1fr;gap:8px;align-items:center;padding:10px 11px;background:#11161d;border:1px solid var(--line);border-radius:12px;font-size:13px}
+.hrow .event{font-weight:800}.hrow .metrics{text-align:right;color:#c9d0da}.empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
+.logbox{width:100%;min-height:260px;background:#0c1117;border:1px solid var(--line);color:#e8edf4;border-radius:13px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow:auto}
+details{margin-top:10px}summary{cursor:pointer;color:#aab4c1;font-size:13px}.rulegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rule{background:#11161d;border:1px solid var(--line);padding:10px;border-radius:12px}.rule .rname{font-weight:800;margin-bottom:5px}
+.footer-note{text-align:center;font-size:11px;color:#6f7884;margin-top:18px;line-height:1.5}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#eaf2ff;color:#10151d;padding:10px 16px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.hidden{display:none!important}
+.promotionBox{margin-top:9px;background:#101923;border:1px solid #29415f;border-radius:12px;padding:11px}
+.promotionTitle{font-size:12px;color:#9ebee8;margin-bottom:7px;font-weight:800}
+.promotionGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.promotionItem{background:#0d141d;border:1px solid #24364b;border-radius:10px;padding:9px}
+.promotionItem .pk{font-size:11px;color:var(--muted)}.promotionItem .pv{font-size:16px;font-weight:850;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ジャグラー α判定</h1>
+<div class="sub">着席前のP4+判定から、実戦中のBB・REG・ハマりによる再判定までを一つの画面で管理します。</div>
+
+<div class="card" id="startCard"><div class="card-title"><h2>① 着席前判定</h2></div>
+<div class="grid2">
+<div><label>機種</label><select id="machine"><option value="my5">マイジャグラーV</option><option value="gogo3">ゴーゴージャグラー3</option><option value="imex">アイムジャグラーEX</option></select></div>
+<div><label>8桁入力（GGGGBBRR）</label><input id="compact" inputmode="numeric" maxlength="8" placeholder="例：30560811"></div>
+</div>
+<div class="grid3" style="margin-top:10px">
+<div><label>G数</label><input id="startG" type="number" inputmode="numeric" min="0" max="9999" placeholder="3056"></div>
+<div><label>BB</label><input id="startBB" type="number" inputmode="numeric" min="0" max="99" placeholder="8"></div>
+<div><label>REG</label><input id="startREG" type="number" inputmode="numeric" min="0" max="99" placeholder="11"></div>
+</div>
+<div style="margin-top:10px"><label>任意の投資上限（円・空欄ならα推奨額を使用）</label><input id="userCap" type="number" inputmode="numeric" min="0" step="1000" placeholder="例：10000"></div>
+<button class="primary big-action" id="judgeBtn">α判定して実戦開始</button>
+<div class="note" style="margin-top:10px">8桁入力は「最初の4桁＝G、次の2桁＝BB、最後の2桁＝REG」と読み取ります。例：30560811 → 3056G / BB8 / REG11</div></div>
+
+<div class="card hidden" id="initialResult"><div class="card-title"><h2>開始判定</h2></div><div id="initialResultBody"></div></div>
+
+<div class="card hidden" id="playCard"><div class="card-title"><h2>② 実戦入力</h2></div>
+<div class="grid2"><div><label>イベント</label><select id="eventType"><option value="BB">BB</option><option value="REG">REG</option><option value="HAMA">ハマり</option></select></div>
+<div><label>G数</label><input id="eventG" type="number" inputmode="numeric" min="1" placeholder="例：26"></div></div>
+<button class="primary big-action" id="recordBtn">記録して再判定</button><div id="currentResult" style="margin-top:12px"></div></div>
+
+<div class="card hidden" id="historyCard"><div class="card-title"><h2>実戦履歴</h2><button class="tiny" id="undoBtn" title="直前の記録を取り消す">↶ 1つ戻す</button></div><div id="history" class="history"></div></div>
+
+<div class="card hidden" id="endCard"><div class="card-title"><h2>③ 実戦終了・コピー</h2></div>
+<div class="grid2"><div><label>終了理由</label><select id="endReason"><option>P4+低下</option><option>投資上限</option><option>時間切れ</option><option>閉店</option><option>目標G到達</option><option>持ちメダル終了</option><option selected>任意終了</option><option>その他</option></select></div>
+<div><label>実投資額（任意）</label><input id="actualInvest" type="number" inputmode="numeric" min="0" step="1000" placeholder="例：7000"></div></div>
+<div style="margin-top:10px"><label>メモ（任意）</label><input id="memo" placeholder="例：22時で終了"></div>
+<button class="secondary big-action" id="finishBtn">終了内容を反映</button>
+<div style="margin-top:12px"><label>コピーされる実戦記録</label><div id="logPreview" class="logbox"></div></div>
+<button class="primary big-action" id="copyBtn">📋 実戦記録をコピー</button><button class="secondary big-action" id="newBtn">新しい実戦を開始</button></div>
+
+<div class="card"><div class="card-title"><h2>判定ルール</h2></div>
+<div class="note">初期値は A ≥ 70%、B ≥ 50%、C+ ≥ 45%、C− ≥ 40%、D &lt; 40%。推奨投資上限は A 15,000円 / B 10,000円 / C+ 5,000円 / C− 3,000円 / D 0円です。C−の投資額は必要に応じて下で変更できます。</div>
+<details><summary>判定ルールを変更する</summary><div class="rulegrid">
+<div class="rule"><div class="rname">A</div><label>下限P4+ %</label><input id="thA" type="number" value="70" step="0.1"><label style="margin-top:6px">推奨投資 円</label><input id="invA" type="number" value="15000" step="1000"></div>
+<div class="rule"><div class="rname">B</div><label>下限P4+ %</label><input id="thB" type="number" value="50" step="0.1"><label style="margin-top:6px">推奨投資 円</label><input id="invB" type="number" value="10000" step="1000"></div>
+<div class="rule"><div class="rname">C+</div><label>下限P4+ %</label><input id="thCp" type="number" value="45" step="0.1"><label style="margin-top:6px">推奨投資 円</label><input id="invCp" type="number" value="5000" step="1000"></div>
+<div class="rule"><div class="rname">C−</div><label>下限P4+ %</label><input id="thCm" type="number" value="40" step="0.1"><label style="margin-top:6px">推奨投資 円</label><input id="invCm" type="number" value="3000" step="1000"></div>
+</div><button class="secondary big-action" id="saveRulesBtn">ルールを保存</button></details></div>
+
+<div class="footer-note">αモデル：設定1〜6を同率事前確率とし、選択機種ごとのBB/REG確率と観測G・BB・REGからベイズ更新してP4+（設定4〜6の合計確率）を算出します。<br>判定は統計的推定であり、実際の設定や収支を保証するものではありません。</div>
+</div>
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+const SPECS={
+my5:{name:"マイジャグラーV",settings:{1:{bb:273.1,reg:409.6},2:{bb:270.8,reg:385.5},3:{bb:266.4,reg:336.1},4:{bb:254.0,reg:290.0},5:{bb:240.1,reg:268.6},6:{bb:229.1,reg:229.1}}},
+gogo3:{name:"ゴーゴージャグラー3",settings:{1:{bb:259.0,reg:354.2},2:{bb:258.0,reg:332.7},3:{bb:257.0,reg:306.2},4:{bb:254.0,reg:268.6},5:{bb:247.3,reg:247.3},6:{bb:234.9,reg:234.9}}},
+imex:{name:"アイムジャグラーEX",settings:{1:{bb:273.1,reg:439.8},2:{bb:269.7,reg:399.6},3:{bb:269.7,reg:331.0},4:{bb:259.0,reg:315.1},5:{bb:259.0,reg:255.0},6:{bb:255.0,reg:255.0}}}
+};
+let session=null;
+const $=id=>document.getElementById(id);
+const yen=n=>Math.round(n).toLocaleString("ja-JP")+"円";
+const pct=n=>n.toFixed(1)+"%";
+
+function getRules(){
+  return{
+    A:{min:+$("thA").value,invest:+$("invA").value},
+    B:{min:+$("thB").value,invest:+$("invB").value},
+    Cp:{min:+$("thCp").value,invest:+$("invCp").value},
+    Cm:{min:+$("thCm").value,invest:+$("invCm").value},
+    D:{min:-Infinity,invest:0}
+  }
+}
+function saveRules(){
+  const vals={thA:$("thA").value,thB:$("thB").value,thCp:$("thCp").value,thCm:$("thCm").value,invA:$("invA").value,invB:$("invB").value,invCp:$("invCp").value,invCm:$("invCm").value};
+  localStorage.setItem("alpha_juggler_rules",JSON.stringify(vals));
+  toast("判定ルールを保存しました");
+  refreshAll()
+}
+function loadRules(){
+  try{
+    const v=JSON.parse(localStorage.getItem("alpha_juggler_rules")||"null");
+    if(!v)return;
+    Object.entries(v).forEach(([k,val])=>{if($(k))$(k).value=val})
+  }catch(e){}
+}
+function posterior(machineKey,g,bb,reg){
+  const spec=SPECS[machineKey],no=Math.max(0,g-bb-reg),logs=[];
+  for(let s=1;s<=6;s++){
+    const pB=1/spec.settings[s].bb,pR=1/spec.settings[s].reg,pN=Math.max(1e-15,1-pB-pR);
+    logs.push(bb*Math.log(pB)+reg*Math.log(pR)+no*Math.log(pN))
+  }
+  const mx=Math.max(...logs),ws=logs.map(x=>Math.exp(x-mx)),sum=ws.reduce((a,b)=>a+b,0),probs=ws.map(x=>x/sum);
+  return{p4plus:(probs[3]+probs[4]+probs[5])*100,probs:probs.map(x=>x*100)}
+}
+function rankInfo(p){
+  const r=getRules();
+  if(p>=r.A.min)return{key:"A",label:"A",cls:"A",invest:r.A.invest};
+  if(p>=r.B.min)return{key:"B",label:"B",cls:"B",invest:r.B.invest};
+  if(p>=r.Cp.min)return{key:"Cp",label:"C+",cls:"Cplus",invest:r.Cp.invest};
+  if(p>=r.Cm.min)return{key:"Cm",label:"C−",cls:"Cminus",invest:r.Cm.invest};
+  return{key:"D",label:"D",cls:"D",invest:0}
+}
+function nextDowngrade(g,bb,reg,machineKey){
+  const now=posterior(machineKey,g,bb,reg).p4plus,rank=rankInfo(now);
+  if(rank.key==="D")return{games:0,target:"D"};
+  const rules=getRules(),
+    threshold=rank.key==="A"?rules.A.min:rank.key==="B"?rules.B.min:rank.key==="Cp"?rules.Cp.min:rules.Cm.min,
+    target=rank.key==="A"?"B":rank.key==="B"?"C+":rank.key==="Cp"?"C−":"D";
+  for(let add=1;add<=5000;add++){
+    if(posterior(machineKey,g+add,bb,reg).p4plus<threshold)return{games:add,target}
+  }
+  return{games:null,target}
+}
+
+/* 追加機能：
+   現在ランクから1段上へ昇格するため、次のBB/REGを「何G以内」に引けばよいか逆算する。
+   シミュレーションではなく、現在のα式をそのまま逐次再計算して一意に求める。 */
+function promotionTarget(rankKey){
+  const rules=getRules();
+  if(rankKey==="B") return {target:"A", threshold:rules.A.min};
+  if(rankKey==="Cp") return {target:"B", threshold:rules.B.min};
+  if(rankKey==="Cm") return {target:"C+", threshold:rules.Cp.min};
+  if(rankKey==="D") return {target:"C−", threshold:rules.Cm.min};
+  return null;
+}
+function promotionWindow(g,bb,reg,machineKey,type){
+  const now=posterior(machineKey,g,bb,reg).p4plus;
+  const ri=rankInfo(now);
+  const target=promotionTarget(ri.key);
+  if(!target) return {possible:false, alreadyTop:true, target:null, games:null};
+
+  let maxGood=0;
+  let everGood=false;
+  for(let add=1;add<=5000;add++){
+    const nbb=bb+(type==="BB"?1:0);
+    const nreg=reg+(type==="REG"?1:0);
+    const p=posterior(machineKey,g+add,nbb,nreg).p4plus;
+    if(p>=target.threshold){
+      everGood=true;
+      maxGood=add;
+    } else if(everGood) {
+      // 通常はG増加で悪化するため、成立帯を抜けたら終了。
+      break;
+    }
+  }
+  return {possible:everGood, alreadyTop:false, target:target.target, games:everGood?maxGood:null};
+}
+function promotionSummary(g,bb,reg,machineKey){
+  const now=posterior(machineKey,g,bb,reg).p4plus;
+  const ri=rankInfo(now);
+  if(ri.key==="A"){
+    return `<div class="promotionBox"><div class="promotionTitle">ランク昇格</div><div class="note goodtxt">現在Aランクのため、これ以上のランク昇格はありません。</div></div>`;
+  }
+  const bbw=promotionWindow(g,bb,reg,machineKey,"BB");
+  const rgw=promotionWindow(g,bb,reg,machineKey,"REG");
+  const target=bbw.target||rgw.target||"上位";
+  const fmt=x=>x.possible?`<strong>${x.games.toLocaleString()}G以内</strong>`:`<span class="muted">1回では昇格不可</span>`;
+  return `<div class="promotionBox">
+    <div class="promotionTitle">${target}へ昇格するには</div>
+    <div class="promotionGrid">
+      <div class="promotionItem"><div class="pk">次がBB</div><div class="pv">${fmt(bbw)}</div></div>
+      <div class="promotionItem"><div class="pk">次がREG</div><div class="pv">${fmt(rgw)}</div></div>
+    </div>
+    <div class="note" style="margin-top:7px">現在地点から、次の1回のBB / REGを何G以内に引けば1段上のランクへ届くかをαで逆算しています。</div>
+  </div>`;
+}
+function recommendedInvest(rankInvest,userCap){
+  if(!userCap||userCap<=0)return{amount:rankInvest};
+  return{amount:Math.min(rankInvest,userCap)}
+}
+function rankCard(g,bb,reg,machineKey,userCap){
+  const post=posterior(machineKey,g,bb,reg),ri=rankInfo(post.p4plus),down=nextDowngrade(g,bb,reg,machineKey),rec=recommendedInvest(ri.invest,userCap),
+    downText=ri.key==="D"?`<span class="bad">現時点では追加勝負非推奨</span>`:
+      down.games===null?`5,000G以内では${down.target}へ降格しません`:
+      `<strong>${down.games.toLocaleString()}G</strong> ノーボーナスで ${ri.label} → ${down.target}`,
+    capText=userCap>0?`<div class="note">α標準上限 ${yen(ri.invest)} / 指定上限 ${yen(userCap)} の低い方を採用</div>`:`<div class="note">αランク標準の推奨上限</div>`;
+  return `<div class="rankbox"><div class="rank ${ri.cls}">${ri.label}</div><div><div class="muted" style="font-size:12px">P4+</div><div class="p4">${pct(post.p4plus)}</div><div class="note">${SPECS[machineKey].name}の設定4〜6合計事後確率</div></div></div>
+  <div class="stats">
+    <div class="stat"><div class="k">現在データ</div><div class="v" style="font-size:16px">${g}G<br>BB${bb} REG${reg}</div></div>
+    <div class="stat"><div class="k">推奨投資上限</div><div class="v">${yen(rec.amount)}</div>${capText}</div>
+    <div class="stat"><div class="k">降格まで</div><div class="v" style="font-size:16px">${down.games===null?"—":down.games.toLocaleString()+"G"}</div></div>
+    <div class="stat"><div class="k">次の判定</div><div class="v" style="font-size:16px">${ri.key==="D"?"D":ri.label+" → "+down.target}</div></div>
+  </div>
+  <div class="highlight" style="margin-top:11px;background:#11161d;border:1px solid var(--line);border-radius:12px;padding:11px">あと何G勝負できるか： ${downText}</div>
+  ${promotionSummary(g,bb,reg,machineKey)}`;
+}
+
+function parseCompact(){
+  const raw=$("compact").value.replace(/\D/g,"").slice(0,8);
+  $("compact").value=raw;
+  if(raw.length===8){
+    $("startG").value=parseInt(raw.slice(0,4),10);
+    $("startBB").value=parseInt(raw.slice(4,6),10);
+    $("startREG").value=parseInt(raw.slice(6,8),10)
+  }
+}
+$("compact").addEventListener("input",parseCompact);
+
+function validateStart(){
+  const g=+$("startG").value,bb=+$("startBB").value,reg=+$("startREG").value;
+  if(!Number.isFinite(g)||g<=0)return"G数を入力してください。";
+  if(!Number.isFinite(bb)||bb<0||!Number.isFinite(reg)||reg<0)return"BB/REGを正しく入力してください。";
+  if(bb+reg>g)return"BB+REGがG数を超えています。";
+  return null
+}
+function begin(){
+  const err=validateStart();if(err){alert(err);return}
+  const machine=$("machine").value,g=+$("startG").value,bb=+$("startBB").value,reg=+$("startREG").value,userCap=+$("userCap").value||0,
+    p=posterior(machine,g,bb,reg).p4plus,ri=rankInfo(p),rec=recommendedInvest(ri.invest,userCap);
+  session={machine,start:{g,bb,reg,p4:p,rank:ri.label,recInvest:rec.amount,userCap},current:{g,bb,reg},events:[],finished:false,endReason:"任意終了",actualInvest:null,memo:""};
+  $("initialResultBody").innerHTML=rankCard(g,bb,reg,machine,userCap);
+  ["initialResult","playCard","historyCard","endCard"].forEach(id=>$(id).classList.remove("hidden"));
+  renderHistory();renderCurrent();updateLog();$("eventG").value="";
+  $("initialResult").scrollIntoView({behavior:"smooth",block:"start"})
+}
+function addEvent(){
+  if(!session)return;
+  const type=$("eventType").value,gap=+$("eventG").value;
+  if(!Number.isFinite(gap)||gap<=0){alert("G数を1以上で入力してください。");return}
+  session.current.g+=gap;
+  if(type==="BB")session.current.bb++;
+  if(type==="REG")session.current.reg++;
+  const p=posterior(session.machine,session.current.g,session.current.bb,session.current.reg).p4plus,
+    ri=rankInfo(p),down=nextDowngrade(session.current.g,session.current.bb,session.current.reg,session.machine);
+  session.events.push({type,gap,totalG:session.current.g,bb:session.current.bb,reg:session.current.reg,p4:p,rank:ri.label,downGames:down.games,downTarget:down.target});
+  $("eventG").value="";renderHistory();renderCurrent();updateLog()
+}
+function undo(){
+  if(!session||!session.events.length)return;
+  if(!confirm("直前の記録を1件だけ取り消しますか？"))return;
+  session.events.pop();
+  session.current={g:session.start.g,bb:session.start.bb,reg:session.start.reg};
+  session.events.forEach(ev=>{session.current.g+=ev.gap;if(ev.type==="BB")session.current.bb++;if(ev.type==="REG")session.current.reg++});
+  renderHistory();renderCurrent();updateLog();toast("直前の記録を取り消しました")
+}
+function renderCurrent(){
+  if(!session)return;
+  const{g,bb,reg}=session.current;
+  $("currentResult").innerHTML=rankCard(g,bb,reg,session.machine,session.start.userCap)
+}
+function renderHistory(){
+  if(!session)return;
+  const el=$("history");
+  if(!session.events.length){el.innerHTML=`<div class="empty">まだ実戦入力はありません。</div>`;return}
+  el.innerHTML=session.events.map((e,i)=>{
+    const label=e.type==="HAMA"?"ハマり":e.type;
+    return`<div class="hrow"><div><span class="pill">#${i+1}</span></div><div class="event">${e.gap}G ${label}</div><div class="metrics">P4+ ${pct(e.p4)}　<strong>${e.rank}</strong><br><span class="muted">${e.totalG}G / BB${e.bb} / REG${e.reg}</span></div></div>`
+  }).join("")
+}
+function finish(){
+  if(!session)return;
+  session.finished=true;session.endReason=$("endReason").value;
+  const ai=$("actualInvest").value.trim();session.actualInvest=ai===""?null:+ai;session.memo=$("memo").value.trim();updateLog()
+}
+function makeLog(){
+  if(!session)return"";
+  const m=SPECS[session.machine].name,s=session.start,c=session.current,cp=posterior(session.machine,c.g,c.bb,c.reg).p4plus,cri=rankInfo(cp),
+    lines=["【α実戦記録】","",`機種：${m}`,`開始データ：${s.g}G BB${s.bb} REG${s.reg}`,`開始P4+：${pct(s.p4)}`,`開始ランク：${s.rank}`,`推奨投資額：${yen(s.recInvest)}`];
+  if(s.userCap>0)lines.push(`指定投資上限：${yen(s.userCap)}`);
+  lines.push("","【実戦】");
+  if(!session.events.length)lines.push("記録なし");
+  else session.events.forEach(e=>{const label=e.type==="HAMA"?"ハマり":e.type;lines.push(`${e.gap}G ${label}　P4+ ${pct(e.p4)}　${e.rank}`)});
+  lines.push("","【終了】",`終了データ：${c.g}G BB${c.bb} REG${c.reg}`,`最終P4+：${pct(cp)}`,`最終ランク：${cri.label}`);
+  if(session.actualInvest!==null)lines.push(`実投資：${yen(session.actualInvest)}`);
+  lines.push(`終了理由：${session.endReason||"任意終了"}`);
+  if(session.memo)lines.push(`メモ：${session.memo}`);
+  return lines.join("\n")
+}
+function updateLog(){
+  if(!session)return;
+  session.endReason=$("endReason").value;
+  const ai=$("actualInvest").value.trim();session.actualInvest=ai===""?null:+ai;session.memo=$("memo").value.trim();
+  $("logPreview").textContent=makeLog()
+}
+async function copyLog(){
+  const text=makeLog();if(!text)return;
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+  toast("実戦記録をコピーしました")
+}
+function resetSession(){
+  if(session&&(session.events.length>0||session.finished)){
+    if(!confirm("現在の実戦を終了して、新しい判定を始めますか？"))return
+  }
+  session=null;
+  ["initialResult","playCard","historyCard","endCard"].forEach(id=>$(id).classList.add("hidden"));
+  $("compact").value="";$("startG").value="";$("startBB").value="";$("startREG").value="";$("userCap").value="";$("eventG").value="";$("actualInvest").value="";$("memo").value="";$("endReason").value="任意終了";
+  window.scrollTo({top:0,behavior:"smooth"})
+}
+function refreshAll(){
+  if(!session)return;
+  const s=session.start,p=posterior(session.machine,s.g,s.bb,s.reg).p4plus,ri=rankInfo(p),rec=recommendedInvest(ri.invest,s.userCap);
+  session.start.p4=p;session.start.rank=ri.label;session.start.recInvest=rec.amount;
+  $("initialResultBody").innerHTML=rankCard(s.g,s.bb,s.reg,session.machine,s.userCap);
+  let state={g:s.g,bb:s.bb,reg:s.reg};
+  session.events=session.events.map(e=>{
+    state.g+=e.gap;if(e.type==="BB")state.bb++;if(e.type==="REG")state.reg++;
+    const pp=posterior(session.machine,state.g,state.bb,state.reg).p4plus,rr=rankInfo(pp),dd=nextDowngrade(state.g,state.bb,state.reg,session.machine);
+    return{...e,totalG:state.g,bb:state.bb,reg:state.reg,p4:pp,rank:rr.label,downGames:dd.games,downTarget:dd.target}
+  });
+  session.current={...state};renderHistory();renderCurrent();updateLog()
+}
+function toast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove("show"),1700)
+}
+
+$("judgeBtn").addEventListener("click",begin);
+$("recordBtn").addEventListener("click",addEvent);
+$("undoBtn").addEventListener("click",undo);
+$("finishBtn").addEventListener("click",finish);
+$("copyBtn").addEventListener("click",copyLog);
+$("newBtn").addEventListener("click",resetSession);
+$("saveRulesBtn").addEventListener("click",saveRules);
+$("endReason").addEventListener("change",updateLog);
+$("actualInvest").addEventListener("input",updateLog);
+$("memo").addEventListener("input",updateLog);
+$("eventG").addEventListener("keydown",e=>{if(e.key==="Enter")addEvent()});
+loadRules();
+</script>
+</body>
+</html>
